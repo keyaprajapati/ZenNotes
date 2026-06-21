@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZenNotes 6D - Anime Productivity Engine</title>
+    <!-- Tailwind CSS for modern responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for cute icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts for crisp readable clean typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="min-h-screen relative flex flex-col overflow-y-auto">
+
+    <!-- Interactive Sakura & Particle Flow Canvas for true 8D spatial motion -->
+    <canvas id="bg-canvas" class="fixed top-0 left-0 w-full h-full -z-10 pointer-events-none"></canvas>
+    
+    <!-- Audio Wave Visualizer Background overlay -->
+    <canvas id="audio-visualizer" class="fixed bottom-0 left-0 w-full h-32 -z-10 pointer-events-none opacity-20"></canvas>
+
+    <!-- Visual Sound Indicator / Sparkle Overlay -->
+    <div id="particle-burst-container" class="fixed inset-0 pointer-events-none z-50"></div>
+
+    <!-- MAIN HEADER -->
+    <header class="w-full px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4 border-b border-slate-800/80 bg-slate-950/40 backdrop-blur-md z-20">
+        <div class="flex items-center gap-4">
+            <div class="relative w-12 h-12 flex items-center justify-center rounded-xl bg-gradient-to-tr from-rose-500 to-indigo-600 shadow-lg shadow-rose-500/20">
+                <i class="fa-solid fa-feather-pointed text-white text-xl"></i>
+                <div class="absolute -top-1 -right-1 w-3.5 h-3.5 bg-sky-400 rounded-full animate-ping"></div>
+                <div class="absolute -top-1 -right-1 w-3.5 h-3.5 bg-sky-400 rounded-full border-2 border-slate-950"></div>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="text-2xl font-black tracking-wider text-white bg-clip-text bg-gradient-to-r from-white via-slate-100 to-slate-300">ZEN<span class="text-rose-400">NOTES</span></h1>
+                    <span class="px-2 py-0.5 text-[10px] uppercase font-bold tracking-widest bg-rose-500/20 text-rose-300 rounded border border-rose-500/30">Engine v6.0D</span>
+                </div>
+                <p class="text-xs text-slate-400">Your gorgeous thoughts, preserved in fluid anime space</p>
+            </div>
+        </div>
+
+        <!-- RPG Level & Focus Deck -->
+        <div class="flex flex-wrap items-center gap-4 md:gap-6 bg-slate-900/40 p-2.5 rounded-2xl border border-slate-800/60 backdrop-blur-md">
+            <!-- Focus Synth Controls -->
+            <div class="flex items-center gap-3 px-3 py-1.5 rounded-xl bg-slate-950/50 border border-slate-800">
+                <button id="synth-play-btn" class="text-rose-400 hover:text-rose-300 transition-all transform hover:scale-110 active:scale-95 duration-150" title="Toggle Anime Ambient Synth">
+                    <i class="fa-solid fa-circle-play text-xl"></i>
+                </button>
+                <div class="flex flex-col">
+                    <span class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Lo-Fi Synth</span>
+                    <span id="synth-status" class="text-xs text-slate-500 font-bold">Offline</span>
+                </div>
+                <div class="flex items-center gap-2 ml-2 border-l border-slate-800 pl-3">
+                    <i class="fa-solid fa-volume-high text-[10px] text-slate-400"></i>
+                    <input id="synth-volume" type="range" min="0" max="1" step="0.1" value="0.4" class="w-16">
+                </div>
+            </div>
+
+            <!-- RPG Level Tracker -->
+            <div class="flex items-center gap-3">
+                <div class="relative flex items-center justify-center">
+                    <svg class="w-12 h-12 transform -rotate-90">
+                        <circle cx="24" cy="24" r="20" stroke="rgba(255,255,255,0.05)" stroke-width="4" fill="transparent"/>
+                        <circle id="xp-progress-circle" cx="24" cy="24" r="20" stroke="url(#pinkGrad)" stroke-width="4.5" fill="transparent" stroke-dasharray="125.6" stroke-dashoffset="125.6" stroke-linecap="round" class="transition-all duration-500"/>
+                        <defs>
+                            <linearGradient id="pinkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#ff7597" />
+                                <stop offset="100%" stop-color="#bd93f9" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <span id="player-level" class="absolute font-bold text-sm text-white">1</span>
+                </div>
+                <div class="flex flex-col">
+                    <div class="flex items-center gap-1.5">
+                        <span id="player-title" class="text-xs font-bold text-transparent bg-clip-text bg-gradient-to-r from-rose-400 to-purple-400">Novice Scribe</span>
+                        <span class="text-[9px] text-slate-500">•</span>
+                        <span id="xp-numbers" class="text-[10px] text-slate-400">0 / 100 XP</span>
+                    </div>
+                    <!-- Mini visual experience bar -->
+                    <div class="w-28 h-1.5 bg-slate-950 rounded-full overflow-hidden mt-0.5 border border-slate-800">
+                        <div id="xp-progress-bar" class="h-full bg-gradient-to-r from-rose-500 to-purple-500 transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN WORKSPACE CONTAINER -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 relative z-10">
+        
+        <!-- LEFT CONTROL & COMPANION PANEL (4 Columns) -->
+        <section class="lg:col-span-4 xl:col-span-3 flex flex-col gap-6">
+            
+            <!-- THE INTERACTIVE ANIME COMPANION: AIKO -->
+            <div class="glass-panel p-5 rounded-2xl relative overflow-hidden anime-border-glow">
+                <!-- Diagonal geometric corner design -->
+                <div class="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-rose-500/10 to-transparent pointer-events-none border-b border-l border-rose-500/20 rounded-bl-2xl"></div>
+                
+                <div class="flex items-start gap-4">
+                    <!-- Custom Interactive SVG Chibi Anime Character -->
+                    <div class="relative w-20 h-20 flex-shrink-0 float-companion">
+                        <div class="absolute inset-0 bg-rose-500/10 rounded-full blur-md avatar-glow"></div>
+                        <!-- Aiko custom SVG character -->
+                        <svg id="anime-companion" class="w-full h-full relative z-10" viewBox="0 0 100 100">
+                            <!-- Shadow -->
+                            <ellipse cx="50" cy="90" rx="30" ry="6" fill="rgba(0,0,0,0.3)"/>
+                            <!-- Glowing Halo -->
+                            <ellipse cx="50" cy="18" rx="20" ry="4" fill="none" stroke="#70e1f5" stroke-width="2.5" opacity="0.8" stroke-dasharray="4 2"/>
+                            
+                            <!-- Body & Floating Robes -->
+                            <path d="M30 65 L50 40 L70 65 Q50 75 30 65 Z" fill="#ff7597"/>
+                            <path d="M40 50 L50 35 L60 50 Z" fill="#ffffff" opacity="0.9"/>
+                            
+                            <!-- Head -->
+                            <circle cx="50" cy="40" r="22" fill="#ffe0bd"/>
+                            
+                            <!-- Hair Back -->
+                            <path d="M26 38 Q18 25 35 18 Q50 12 65 18 Q82 25 74 38" fill="#585175"/>
+                            <!-- Hair Bangs / Front -->
+                            <path d="M26 35 Q40 28 50 38 Q60 28 74 35" fill="#6d6594"/>
+                            <path d="M42 22 Q50 15 58 22" fill="#ff7597"/> <!-- Highlights -->
+                            
+                            <!-- Cute Ears -->
+                            <polygon points="26,24 14,12 28,18" fill="#585175"/>
+                            <polygon points="26,24 18,16 26,20" fill="#ff7597"/>
+                            <polygon points="74,24 86,12 72,18" fill="#585175"/>
+                            <polygon points="74,24 82,16 74,20" fill="#ff7597"/>
+                            
+                            <!-- Animating Face Elements -->
+                            <!-- Blinking Eyes -->
+                            <g id="companion-eyes">
+                                <ellipse cx="42" cy="42" rx="3" ry="4" fill="#1e1e24"/>
+                                <circle cx="43.5" cy="40.5" r="1.2" fill="#ffffff"/>
+                                <ellipse cx="58" cy="42" rx="3" ry="4" fill="#1e1e24"/>
+                                <circle cx="59.5" cy="40.5" r="1.2" fill="#ffffff"/>
+                            </g>
+                            <!-- Cute Mouth (Can open on talk) -->
+                            <path id="companion-mouth" d="M47 49 Q50 51 53 49" fill="none" stroke="#1e1e24" stroke-width="2" stroke-linecap="round"/>
+                            <!-- Blushing cheeks -->
+                            <ellipse cx="36" cy="46" rx="3.5" ry="2" fill="#ff7597" opacity="0.6"/>
+                            <ellipse cx="64" cy="46" rx="3.5" ry="2" fill="#ff7597" opacity="0.6"/>
+                        </svg>
+                    </div>
+
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-bold text-white text-sm">Aiko (Companion)</span>
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        </div>
+                        <!-- Companion speech bubble -->
+                        <div class="relative mt-2 bg-slate-950/80 border border-slate-800 p-3 rounded-xl text-xs text-slate-300 leading-relaxed">
+                            <div class="absolute -left-2 top-3 w-0 h-0 border-t-[6px] border-t-transparent border-r-[8px] border-r-slate-800 border-b-[6px] border-b-transparent"></div>
+                            <span id="companion-bubble">Konbanwa, Master! Grab some tea, let's create a beautiful workspace together!</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Companion Controls -->
+                <div class="flex justify-between items-center mt-4 pt-3 border-t border-slate-800/60 text-xs text-slate-400">
+                    <button id="talk-btn" class="hover:text-rose-400 transition flex items-center gap-1">
+                        <i class="fa-solid fa-wand-magic-sparkles text-rose-500"></i> Poke Aiko
+                    </button>
+                    <button id="voice-toggle-btn" class="hover:text-sky-400 transition flex items-center gap-1" title="Enable Speech Synthesis Engine">
+                        <i class="fa-solid fa-volume-xmark text-slate-500" id="voice-icon"></i> Voice: Off
+                    </button>
+                </div>
+            </div>
+
+            <!-- FILTERS & CATEGORIES -->
+            <div class="glass-panel p-5 rounded-2xl flex flex-col gap-4">
+                <div class="flex items-center justify-between border-b border-slate-800/60 pb-3">
+                    <span class="font-bold text-sm tracking-wide text-white flex items-center gap-2">
+                        <i class="fa-solid fa-folder-tree text-rose-500"></i> Categories
+                    </span>
+                    <button id="add-tag-btn" class="text-[11px] font-bold text-rose-400 hover:text-rose-300 transition-all flex items-center gap-1">
+                        <i class="fa-solid fa-plus"></i> New
+                    </button>
+                </div>
+
+                <!-- Custom dynamic search and tags list -->
+                <div class="relative w-full">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-500 text-xs"></i>
+                    <input id="note-search" type="text" placeholder="Filter through memories..." class="w-full bg-slate-950/70 border border-slate-800/80 rounded-xl py-2 pl-9 pr-4 text-xs text-slate-300 placeholder-slate-500 focus:outline-none focus:border-rose-500/60 transition-all">
+                </div>
+
+                <div class="flex flex-col gap-1 max-h-48 overflow-y-auto pr-1" id="categories-container">
+                    <!-- Categories injected by JS -->
+                </div>
+                
+                <!-- STATS & MOTIVATION MODULE -->
+                <div class="mt-2 bg-slate-950/40 border border-slate-800/80 rounded-xl p-3 flex flex-col gap-2">
+                    <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Quest Progress</span>
+                    <div class="grid grid-cols-2 gap-2 text-center text-xs">
+                        <div class="bg-slate-900/50 p-2 rounded-lg border border-slate-800">
+                            <div class="text-[10px] text-slate-400 font-medium">Memory Crystals</div>
+                            <div id="stat-total-notes" class="text-base font-extrabold text-white mt-0.5">0</div>
+                        </div>
+                        <div class="bg-slate-900/50 p-2 rounded-lg border border-slate-800">
+                            <div class="text-[10px] text-slate-400 font-medium">Complete Rate</div>
+                            <div id="stat-completion" class="text-base font-extrabold text-rose-400 mt-0.5">0%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CREDITS/DECORATION DECAL -->
+            <div class="hidden lg:flex flex-col gap-1 px-2 text-[10px] text-slate-600 font-mono tracking-wider">
+                <div>SYSTEM LOG // DEEP INTERACTIVE SYSTEM STATUS: ACTIVE</div>
+                <div>RENDER_6D_ENGINE: READY // FPS: 60+</div>
+                <div>PROXIMITY_PARALLAX_X: INJECTED</div>
+            </div>
+        </section>
+
+        <!-- CENTER & RIGHT CONTAINER (9 Columns) -->
+        <section class="lg:col-span-8 xl:col-span-9 flex flex-col gap-6">
+            
+            <!-- CONTROLS & NEW NOTE CREATION HUB -->
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4 bg-slate-900/40 p-4 rounded-2xl border border-slate-800/60 backdrop-blur-md">
+                <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                    <button id="btn-filter-all" class="badge-cut px-4 py-1.5 text-xs font-bold tracking-wider rounded-md transition bg-rose-500 text-white shadow-md shadow-rose-500/20">
+                        All Scrolls
+                    </button>
+                    <button id="btn-filter-todo" class="badge-cut px-4 py-1.5 text-xs font-bold tracking-wider rounded-md text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition">
+                        Unfinished Quests
+                    </button>
+                    <button id="btn-filter-completed" class="badge-cut px-4 py-1.5 text-xs font-bold tracking-wider rounded-md text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition">
+                        Achieved
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 w-full md:w-auto justify-end">
+                    <button id="btn-new-canvas" class="flex-1 md:flex-initial px-4 py-2 text-xs font-bold bg-slate-950 text-slate-300 border border-slate-800 rounded-xl hover:border-slate-700 hover:bg-slate-900 active:scale-95 transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-palette text-sky-400"></i> New Sketch
+                    </button>
+                    <button id="btn-new-note" class="flex-1 md:flex-initial px-5 py-2 text-xs font-extrabold bg-gradient-to-r from-rose-500 via-pink-500 to-indigo-600 text-white rounded-xl shadow-lg shadow-rose-500/10 hover:shadow-rose-500/25 active:scale-95 transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Design Scroll
+                    </button>
+                </div>
+            </div>
+
+            <!-- SYSTEM STATUS OR EMPTY STATE -->
+            <div id="no-notes-state" class="hidden flex-col items-center justify-center text-center p-12 glass-panel rounded-2xl border-dashed border-slate-800">
+                <div class="w-32 h-32 float-companion flex items-center justify-center bg-slate-950/50 rounded-full border border-slate-800 relative mb-4">
+                    <i class="fa-solid fa-scroll-torah text-5xl text-rose-500/40"></i>
+                    <!-- Animated floating dust particles in empty state -->
+                    <div class="absolute inset-0 border-2 border-rose-500/10 rounded-full animate-ping"></div>
+                </div>
+                <h3 class="text-lg font-bold text-white">Your Memory Library is Empty</h3>
+                <p class="text-xs text-slate-400 max-w-sm mt-2">Write down your daily magic, spell grids, schedules, or draw beautiful canvases to level up your scribe levels!</p>
+                <button id="empty-state-btn" class="mt-5 px-5 py-2.5 text-xs font-bold bg-rose-500 hover:bg-rose-600 text-white rounded-xl transition">
+                    Summon First Scroll
+                </button>
+            </div>
+
+            <!-- THE MAIN FLUID NOTES GRID (Dynamic 8D Parallax elements) -->
+            <div id="notes-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 auto-rows-max">
+                <!-- Notes will be dynamically populated here -->
+            </div>
+        </section>
+    </main>
+
+    <!-- DETAILED SCROLL EDITOR MODAL (Dual Text-Canvas Workspace) -->
+    <div id="note-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-6 opacity-0 pointer-events-none transition-all duration-300 bg-slate-950/80 backdrop-blur-md">
+        <!-- Main Modal Panel with Anime Slit Transitions -->
+        <div class="w-full max-w-3xl glass-panel rounded-3xl overflow-hidden border border-slate-700/60 shadow-2xl flex flex-col max-h-[90vh] scale-95 transition-transform duration-300">
+            
+            <!-- Modal Header Accent bar -->
+            <div class="h-1.5 bg-gradient-to-r from-rose-500 via-purple-500 to-sky-400"></div>
+
+            <!-- Top Controls -->
+            <div class="px-6 py-4 flex justify-between items-center bg-slate-950/40 border-b border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <span id="modal-type-badge" class="px-2.5 py-1 text-[10px] uppercase font-bold tracking-widest bg-rose-500/20 text-rose-400 rounded-lg border border-rose-500/30 flex items-center gap-1.5">
+                        <i class="fa-solid fa-marker"></i> Design Scroll
+                    </span>
+                    <span id="modal-date" class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">NEW MANUSCRIPT</span>
+                </div>
+                <!-- Close Button with Anime Cross rotation -->
+                <button id="modal-close-btn" class="w-8 h-8 rounded-full bg-slate-900 hover:bg-rose-500/20 hover:text-rose-400 text-slate-400 flex items-center justify-center transition-all duration-200 active:scale-95 border border-slate-800">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <!-- Workspace Type Selector & Customizable Themes -->
+            <div class="px-6 py-3 bg-slate-950/20 flex flex-col md:flex-row justify-between items-stretch md:items-center gap-3 border-b border-slate-800/80">
+                <div class="flex items-center gap-2 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                    <button id="editor-tab-text" class="px-4 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-2 text-white bg-slate-900 shadow">
+                        <i class="fa-solid fa-align-left text-rose-500"></i> Scroll Scribe
+                    </button>
+                    <button id="editor-tab-canvas" class="px-4 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-2 text-slate-400 hover:text-slate-200">
+                        <i class="fa-solid fa-palette text-sky-400"></i> Sketchpad
+                    </button>
+                </div>
+
+                <!-- Custom Themes & Category Selection inside Editor -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="flex items-center gap-2">
+                        <label class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Tag:</label>
+                        <select id="modal-category-select" class="bg-slate-950 border border-slate-800 rounded-lg text-xs py-1 px-2.5 text-slate-300 focus:outline-none focus:border-rose-500/50">
+                            <!-- Injected dynamic category options -->
+                        </select>
+                    </div>
+
+                    <!-- Custom Skin Color Selection (Anime themes) -->
+                    <div class="flex items-center gap-2 border-l border-slate-800 pl-3">
+                        <label class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Aura:</label>
+                        <div class="flex items-center gap-1.5">
+                            <button class="color-dot w-4 h-4 rounded-full border-2 border-slate-950 cursor-pointer bg-slate-900 ring-2 ring-rose-500 transition-transform active:scale-90" data-theme="dark" title="Sakura Abyss"></button>
+                            <button class="color-dot w-4 h-4 rounded-full border-2 border-slate-950 cursor-pointer bg-teal-900/60 transition-transform active:scale-90" data-theme="emerald" title="Jade Shadow"></button>
+                            <button class="color-dot w-4 h-4 rounded-full border-2 border-slate-950 cursor-pointer bg-cyan-900/60 transition-transform active:scale-90" data-theme="sky" title="Aqua Pulse"></button>
+                            <button class="color-dot w-4 h-4 rounded-full border-2 border-slate-950 cursor-pointer bg-fuchsia-900/60 transition-transform active:scale-90" data-theme="fuchsia" title="Stellar Violet"></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODAL SCROLL BODY (SCRIBING CONTAINER) -->
+            <div class="flex-1 overflow-y-auto p-6 flex flex-col gap-4">
+                
+                <!-- Notes Title Input -->
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Manuscript Title</label>
+                    <input id="modal-title-input" type="text" placeholder="Formulate your thought title..." class="w-full bg-slate-950/60 border border-slate-800 rounded-xl px-4 py-3 text-base text-white placeholder-slate-600 font-bold focus:outline-none focus:border-rose-500/50 transition-all">
+                </div>
+
+                <!-- WRITING MODE (TEXTBOX) -->
+                <div id="modal-editor-text-wrapper" class="flex-1 flex flex-col gap-1.5 min-h-[250px]">
+                    <label class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Scribe Body Content</label>
+                    <textarea id="modal-content-textarea" placeholder="Scribe your incantations, spells, reminders, or creative lore here..." class="w-full flex-1 bg-slate-950/60 border border-slate-800 rounded-xl p-4 text-xs text-slate-300 placeholder-slate-600 focus:outline-none focus:border-rose-500/50 transition-all resize-none leading-relaxed"></textarea>
+                </div>
+
+                <!-- DRAWING MODE (INTERACTIVE CANVAS CANVAS) -->
+                <div id="modal-editor-canvas-wrapper" class="hidden flex-1 flex-col gap-3 min-h-[300px]">
+                    <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-950 p-2 rounded-xl border border-slate-800">
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider px-2">Palette:</span>
+                            <!-- Brush colors -->
+                            <button class="brush-color w-6 h-6 rounded-full border-2 border-white ring-2 ring-transparent bg-rose-500" data-color="#ff7597"></button>
+                            <button class="brush-color w-6 h-6 rounded-full border-2 border-slate-950 bg-sky-400" data-color="#38bdf8"></button>
+                            <button class="brush-color w-6 h-6 rounded-full border-2 border-slate-950 bg-emerald-400" data-color="#34d399"></button>
+                            <button class="brush-color w-6 h-6 rounded-full border-2 border-slate-950 bg-purple-400" data-color="#c084fc"></button>
+                            <button class="brush-color w-6 h-6 rounded-full border-2 border-slate-950 bg-yellow-400" data-color="#facc15"></button>
+                            <button class="brush-color w-6 h-6 rounded-full border-2 border-slate-950 bg-white" data-color="#ffffff"></button>
+                        </div>
+
+                        <!-- Canvas Actions -->
+                        <div class="flex items-center gap-1.5">
+                            <button id="brush-size-dec" class="w-7 h-7 bg-slate-900 border border-slate-800 text-slate-400 hover:text-white rounded-lg flex items-center justify-center transition active:scale-95" title="Smaller Brush">
+                                <i class="fa-solid fa-minus text-[10px]"></i>
+                            </button>
+                            <span id="brush-size-display" class="text-xs font-mono font-bold text-white px-2">5px</span>
+                            <button id="brush-size-inc" class="w-7 h-7 bg-slate-900 border border-slate-800 text-slate-400 hover:text-white rounded-lg flex items-center justify-center transition active:scale-95" title="Larger Brush">
+                                <i class="fa-solid fa-plus text-[10px]"></i>
+                            </button>
+                            <div class="h-5 w-px bg-slate-800 mx-2"></div>
+                            <button id="canvas-clear-btn" class="px-3 py-1 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-[10px] uppercase tracking-wider font-bold rounded-lg transition active:scale-95">
+                                <i class="fa-solid fa-trash-can mr-1"></i> Clear
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- The interactive doodle canvas -->
+                    <div class="w-full flex-1 aspect-[16/9] md:aspect-auto bg-slate-950 rounded-xl relative overflow-hidden border border-slate-800/80 cursor-crosshair">
+                        <canvas id="sketchpad-canvas" class="absolute inset-0 w-full h-full"></canvas>
+                        <div class="absolute bottom-2 right-2 text-[9px] text-slate-600 font-mono tracking-widest bg-slate-950/80 px-2 py-0.5 rounded border border-slate-800 pointer-events-none">
+                            DRAW_CANVAS_ACTIVE
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick checklist panel integrated below notes -->
+                <div class="flex items-center gap-3 bg-slate-950/40 p-3 rounded-xl border border-slate-800/80">
+                    <input id="modal-todo-checkbox" type="checkbox" class="w-4 h-4 rounded border-slate-800 text-rose-500 focus:ring-rose-500/50 bg-slate-900 cursor-pointer">
+                    <label for="modal-todo-checkbox" class="text-xs text-slate-400 cursor-pointer font-medium select-none">
+                        Register this scroll as an active Quest (Checklist item with achievements!)
+                    </label>
+                </div>
+            </div>
+
+            <!-- Modal Action Footer -->
+            <div class="px-6 py-4 bg-slate-950/60 border-t border-slate-800 flex justify-between items-center">
+                <button id="modal-delete-note-btn" class="px-4 py-2 text-xs font-bold text-rose-500 hover:text-white hover:bg-rose-500/15 rounded-xl transition duration-150 flex items-center gap-1.5">
+                    <i class="fa-solid fa-skull-crossbones"></i> Discard
+                </button>
+                <div class="flex items-center gap-2">
+                    <button id="modal-speak-content-btn" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-bold rounded-xl transition border border-slate-800 flex items-center gap-2" title="Text to Speech Narrative">
+                        <i class="fa-solid fa-volume-high text-sky-400"></i> Read Aloud
+                    </button>
+                    <button id="modal-save-btn" class="px-6 py-2 bg-gradient-to-r from-rose-500 to-rose-600 hover:from-rose-600 hover:to-rose-700 text-white text-xs font-extrabold rounded-xl transition shadow-lg shadow-rose-500/15 flex items-center gap-2">
+                        <i class="fa-solid fa-paper-plane"></i> Scribe Into Vault
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NEW CATEGORY SUMMONING DIALOGUE -->
+    <div id="category-modal" class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md opacity-0 pointer-events-none transition-all duration-300">
+        <div class="w-full max-w-sm glass-panel rounded-2xl p-5 border border-slate-700/60 flex flex-col gap-4 scale-95 transition-transform duration-300">
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-fire text-rose-500"></i> Summon Tag Dimension
+            </h3>
+            <div class="flex flex-col gap-1.5">
+                <label class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Tag Name</label>
+                <input id="new-category-name" type="text" placeholder="e.g., Grimoire, Magic, Daily Spells" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-rose-500/50">
+            </div>
+            <div class="flex flex-col gap-1.5">
+                <label class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Aura Accent</label>
+                <div class="flex gap-2">
+                    <button class="cat-color-choice w-6 h-6 rounded-full border-2 border-white bg-rose-500" data-color="#ff7597"></button>
+                    <button class="cat-color-choice w-6 h-6 rounded-full border-2 border-slate-950 bg-sky-400" data-color="#38bdf8"></button>
+                    <button class="cat-color-choice w-6 h-6 rounded-full border-2 border-slate-950 bg-emerald-400" data-color="#34d399"></button>
+                    <button class="cat-color-choice w-6 h-6 rounded-full border-2 border-slate-950 bg-purple-400" data-color="#c084fc"></button>
+                    <button class="cat-color-choice w-6 h-6 rounded-full border-2 border-slate-950 bg-yellow-400" data-color="#facc15"></button>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 mt-2">
+                <button id="category-cancel-btn" class="px-3.5 py-1.5 text-xs text-slate-400 hover:text-white transition">Cancel</button>
+                <button id="category-confirm-btn" class="px-4 py-1.5 bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold rounded-lg transition shadow-md shadow-rose-500/15">Incorporate</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOM ANIME SYSTEM TOAST / NOTIFICATION -->
+    <div id="toast" class="fixed bottom-6 right-6 z-[100] transform translate-y-24 opacity-0 transition-all duration-300 max-w-sm glass-panel p-4 rounded-xl border border-rose-500/30 shadow-2xl flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-rose-500/20 flex items-center justify-center text-rose-400" id="toast-icon-container">
+            <i class="fa-solid fa-circle-check" id="toast-icon"></i>
+        </div>
+        <div class="flex-1">
+            <h4 class="text-xs font-bold text-white uppercase tracking-wider" id="toast-title">System Log</h4>
+            <p class="text-[11px] text-slate-400 mt-0.5" id="toast-message">Task updated beautifully.</p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

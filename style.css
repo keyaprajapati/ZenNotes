@@ -1,0 +1,142 @@
+:root {
+    --font-primary: 'Plus Jakarta Sans', sans-serif;
+    --font-title: 'Outfit', sans-serif;
+    --color-sakura: #ff7597;
+    --color-cyber: #70e1f5;
+    --color-purple: #bd93f9;
+}
+
+body {
+    font-family: var(--font-primary);
+    overflow-x: hidden;
+    background-color: #0b0f19;
+    color: #e2e8f0;
+}
+
+h1, h2, h3, .font-title {
+    font-family: var(--font-title);
+}
+
+/* Custom Scrollbar for Anime Feel */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(15, 23, 42, 0.6);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--color-sakura);
+    border-radius: 999px;
+}
+
+/* 3D Glassmorphism & Anime Card Cuts */
+.glass-panel {
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+.anime-border-glow {
+    position: relative;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.anime-border-glow::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    background: linear-gradient(135deg, var(--color-sakura), var(--color-cyber), var(--color-purple));
+    border-radius: inherit;
+    z-index: -1;
+    opacity: 0.15;
+    transition: opacity 0.3s ease;
+}
+
+.anime-border-glow:hover::after {
+    opacity: 0.8;
+    filter: blur(4px);
+}
+
+/* Diagonal geometric slashes typical in clean anime UIs (Arknights, Persona) */
+.diagonal-slash {
+    clip-path: polygon(0 0, 100% 0, 92% 100%, 0 100%);
+}
+
+.diagonal-slash-rev {
+    clip-path: polygon(8% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.badge-cut {
+    clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+
+/* Ultimate 8D Animation keyframes */
+@keyframes floating {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-8px) rotate(2deg); }
+}
+
+@keyframes float-slow {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-15px) rotate(-3deg); }
+}
+
+@keyframes pulse-glow {
+    0%, 100% { filter: drop-shadow(0 0 4px rgba(255, 117, 151, 0.4)); }
+    50% { filter: drop-shadow(0 0 12px rgba(255, 117, 151, 0.8)); }
+}
+
+@keyframes levelup-beam {
+    0% { transform: scaleY(0); opacity: 0; }
+    50% { transform: scaleY(1.2); opacity: 0.8; }
+    100% { transform: scaleY(1); opacity: 0; }
+}
+
+.float-companion {
+    animation: floating 4s ease-in-out infinite;
+}
+
+.bg-float {
+    animation: float-slow 12s ease-in-out infinite;
+}
+
+.avatar-glow {
+    animation: pulse-glow 3s ease-in-out infinite;
+}
+
+/* Interactive Card Tilted State */
+.note-card {
+    transform-style: preserve-3d;
+    perspective: 1000px;
+    transition: transform 0.15s ease-out, box-shadow 0.2s ease;
+}
+
+/* Custom Range Slider Styling */
+input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    height: 6px;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--color-sakura);
+    cursor: pointer;
+    box-shadow: 0 0 8px var(--color-sakura);
+    transition: transform 0.1s;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.3);
+}
